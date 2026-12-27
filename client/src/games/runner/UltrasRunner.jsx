@@ -3,6 +3,7 @@ import { Play, RotateCcw, ArrowDown, ArrowUp, Volume2, VolumeX, Award, ArrowLeft
 import confetti from 'canvas-confetti';
 import { drawPirateRunner } from './drawPirateRunner';
 import { drawObstacle } from './drawObstacles';
+import { runnerAudio } from './runnerAudio';
 import { arcadeFetch } from '../../utils/arcadeApi';
 import { useTranslation } from 'react-i18next';
 
@@ -96,6 +97,7 @@ export default function UltrasRunner({ onBack, onRewardUnlocked, highScores, set
       g.player.velocityY = g.player.jumpForce;
       g.player.isGrounded = false;
       g.jumpsCount = (g.jumpsCount || 0) + 1;
+      runnerAudio.playJump();
       createParticles(g.player.x + 20, 330, '#C5A367', 6);
     }
   }, [gameState]);
@@ -106,6 +108,7 @@ export default function UltrasRunner({ onBack, onRewardUnlocked, highScores, set
     if (gameState !== 'playing') return;
     if (isDown && !g.player.isDucking) {
       g.ducksCount = (g.ducksCount || 0) + 1;
+      runnerAudio.playDuck();
     }
     g.player.isDucking = isDown;
     setDucking(isDown);
@@ -148,6 +151,7 @@ export default function UltrasRunner({ onBack, onRewardUnlocked, highScores, set
     }));
 
     g.smokeShieldUntil = Date.now() + 6000;
+    runnerAudio.playPowerup();
     setSmokeActive(true);
     createParticles(g.player.x + 25, g.player.y + 25, '#FF4500', 20, 2);
 
@@ -172,6 +176,7 @@ export default function UltrasRunner({ onBack, onRewardUnlocked, highScores, set
     }));
 
     g.magnetUntil = Date.now() + 8000;
+    runnerAudio.playPowerup();
     setMagnetActive(true);
     createParticles(g.player.x + 25, g.player.y + 25, '#FFD700', 25, 2);
 
@@ -207,13 +212,26 @@ export default function UltrasRunner({ onBack, onRewardUnlocked, highScores, set
     setTimeout(() => setSmokeActive(false), 3000);
 
     g.running = true;
+    runnerAudio.playPowerup();
+    runnerAudio.startMusic();
     setGameState('playing');
     createParticles(g.player.x + 25, 280, '#FFD700', 30, 2.5);
     confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
   }, [playerData, setPlayerData]);
 
+  // Sync mute state + stop music on unmount
+  useEffect(() => {
+    runnerAudio.setMuted(!soundEnabled);
+  }, [soundEnabled]);
+
+  useEffect(() => {
+    return () => runnerAudio.stopMusic();
+  }, []);
+
   // Start / Restart game
   const startGame = () => {
+    runnerAudio.ensureContext();
+    runnerAudio.startMusic();
     const g = gameRef.current;
     g.running = true;
     g.speed = 6.5;
@@ -310,16 +328,6 @@ export default function UltrasRunner({ onBack, onRewardUnlocked, highScores, set
 
       // --- 2.5D PARALLAX BACKGROUND LAYERS ---
       
-      // Layer 1: Moon & Night Skyline of Algiers (Slowest)
-      ctx.fillStyle = 'rgba(255, 234, 167, 0.14)';
-      ctx.beginPath();
-      ctx.arc(width - 120, 80, 48, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#FFEAA7';
-      ctx.beginPath();
-      ctx.arc(width - 120, 80, 32, 0, Math.PI * 2);
-      ctx.fill();
-
       // Distant Port Cranes & Silhouettes (Parallax factor: 0.15)
       ctx.fillStyle = 'rgba(20, 24, 38, 0.6)';
       for (let i = 0; i < 6; i++) {
@@ -509,6 +517,7 @@ export default function UltrasRunner({ onBack, onRewardUnlocked, highScores, set
             const now = Date.now();
             if (now < (g.smokeShieldUntil || 0)) {
               // Pulverize obstacle!
+              runnerAudio.playSmash();
               createParticles(obs.x + obs.width / 2, obs.y + obs.height / 2, '#FF4500', 14, 2);
               createParticles(obs.x + obs.width / 2, obs.y + obs.height / 2, '#FFEAA7', 8, 1.5);
               g.obstacles.splice(i, 1);
@@ -517,6 +526,7 @@ export default function UltrasRunner({ onBack, onRewardUnlocked, highScores, set
 
             // HIT! GAME OVER!
             g.running = false;
+            runnerAudio.playGameOver();
             const finalScore = Math.floor(g.distance / 6);
             setGameState('gameover');
             // Update high score + send telemetry & runToken
@@ -592,6 +602,7 @@ export default function UltrasRunner({ onBack, onRewardUnlocked, highScores, set
           const dist = Math.hypot(p.x + p.width / 2 - c.x, p.y + p.height / 2 - c.y);
           if (dist < c.radius + 24) {
             g.coinsCollected += 1;
+            runnerAudio.playCoin();
             setCoins(g.coinsCollected);
             createParticles(c.x, c.y, '#FFD700', 8, 1);
             g.coinsList.splice(i, 1);
