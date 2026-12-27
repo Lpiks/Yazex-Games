@@ -501,9 +501,18 @@ export default function App() {
           <p>
             🏴‍☠️ © 2026 <strong>YAZEX ARCADE</strong> • {t('footer.rights')}
           </p>
-          <p className="text-pirate-gold">
-            Propulsé par Stepping Stones Agency
-          </p>
+          <div className="flex items-center justify-center gap-1 text-xs text-gray-500 font-medium font-sans">
+            <span>{t('footer.powered_by')}</span>
+            <a
+              href="https://abdelhadi-hammaz.netlify.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center hover:opacity-85 transition-opacity"
+            >
+              <span className="text-white font-bold">AbdelhadiHammaz</span>
+              <span className="text-emerald-400 font-bold">.</span>
+            </a>
+          </div>
         </div>
       </footer>
     </div>

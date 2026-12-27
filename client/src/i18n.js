@@ -63,6 +63,7 @@ const resources = {
       },
       footer: {
         rights: 'Conçu avec passion pour la culture des virages algériens.',
+        powered_by: 'Propulsé par',
       },
       lobby: {
         season_badge: 'Saison 2026 : Virage Ouvert',
@@ -160,6 +161,7 @@ const resources = {
       },
       footer: {
         rights: 'Crafted with passion for Algerian Ultras stadium culture.',
+        powered_by: 'Built by',
       },
       lobby: {
         season_badge: 'Season 2026: Curve Open',
@@ -257,6 +259,7 @@ const resources = {
       },
       footer: {
         rights: 'صُمم بشغف لثقافة المدرجات الجزائرية.',
+        powered_by: 'تطوير',
       },
       lobby: {
         season_badge: 'موسم 2026 : الفيراج مفتوح',
